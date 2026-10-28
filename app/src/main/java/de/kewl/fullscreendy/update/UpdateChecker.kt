@@ -12,7 +12,10 @@ data class UpdateInfo(val version: String, val apkUrl: String)
 object Repo {
     const val OWNER = "Glenn-Dandy"
     const val URL = "https://github.com/Glenn-Dandy/fullscreendy"
+    const val ISSUES_NEW_URL = "$URL/issues/new"
     const val SUPPORT_URL = "https://paypal.me/GlennDandy"
+    const val WEBSITE_LABEL = "wozise.de"
+    const val WEBSITE_URL = "https://$WEBSITE_LABEL"
 }
 
 /**

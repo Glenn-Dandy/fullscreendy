@@ -2,8 +2,10 @@ package de.kewl.fullscreendy.ui
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,10 +20,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
@@ -40,11 +44,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import de.kewl.fullscreendy.BuildConfig
+import de.kewl.fullscreendy.R
 import de.kewl.fullscreendy.data.Settings
 import de.kewl.fullscreendy.device.DeviceInfo
 import de.kewl.fullscreendy.i18n.LocalStrings
@@ -86,6 +93,23 @@ fun AboutScreen(settings: Settings, onBack: () -> Unit) {
         }
     }
 
+    /**
+     * Öffnet ein vorausgefülltes GitHub-Issue. Version, Android-Stand und Modell stehen
+     * schon im Text, damit die Rückmeldung ohne Nachfragen brauchbar ist.
+     */
+    fun openIssue(titlePrefix: String, label: String) {
+        val body = "\n\n---\n" +
+            "**App:** ${DeviceInfo.appVersion}\n" +
+            "**Android:** ${DeviceInfo.androidVersion}\n" +
+            "**Device:** ${Build.MANUFACTURER} ${Build.MODEL}\n"
+        openUrl(
+            Repo.ISSUES_NEW_URL +
+                "?labels=" + Uri.encode(label) +
+                "&title=" + Uri.encode(titlePrefix) +
+                "&body=" + Uri.encode(body)
+        )
+    }
+
     suspend fun check() {
         state = UpdateUi.Checking
         // Dev-Builds prüfen auch Pre-Releases mit.
@@ -118,6 +142,28 @@ fun AboutScreen(settings: Settings, onBack: () -> Unit) {
                     InfoRow(s.androidVersionLabel, DeviceInfo.androidVersion)
                     InfoRow(s.ipAddressLabel, ip)
                     InfoRow(s.deviceIdLabel, settings.deviceId)
+                }
+
+                SectionCard(s.aboutFeedback) {
+                    ActionRow(Icons.Filled.BugReport, s.reportBug) {
+                        openIssue("[Bug] ", "bug")
+                    }
+                    RowDivider()
+                    ActionRow(Icons.Filled.Lightbulb, s.requestFeature) {
+                        openIssue("[Feature] ", "enhancement")
+                    }
+                }
+
+                SectionCard(s.aboutProject) {
+                    ActionRow(Icons.Filled.Star, s.starGithub) { openUrl(Repo.URL) }
+                    RowDivider()
+                    ActionRow(Icons.Filled.Code, s.viewSource) { openUrl(Repo.URL) }
+                    RowDivider()
+                    ActionRow(
+                        Icons.Filled.Favorite,
+                        s.supportProject,
+                        tint = MaterialTheme.colorScheme.error
+                    ) { openUrl(Repo.SUPPORT_URL) }
                 }
 
                 SectionCard(s.aboutUpdate) {
@@ -177,23 +223,35 @@ fun AboutScreen(settings: Settings, onBack: () -> Unit) {
                     }
                 }
 
-                SectionCard(s.aboutProject) {
-                    ActionRow(Icons.Filled.Star, s.starGithub) { openUrl(Repo.URL) }
-                    RowDivider()
-                    ActionRow(Icons.Filled.Code, s.viewSource) { openUrl(Repo.URL) }
-                    RowDivider()
-                    ActionRow(
-                        Icons.Filled.Favorite,
-                        s.supportProject,
-                        tint = MaterialTheme.colorScheme.error
-                    ) { openUrl(Repo.SUPPORT_URL) }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(top = 16.dp)
+                ) {
+                    Text(
+                        "${s.licenseLine} · © ${Repo.OWNER} · ",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                    )
+                    Text(
+                        Repo.WEBSITE_LABEL,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.clickable { openUrl(Repo.WEBSITE_URL) }
+                    )
                 }
-
-                Text(
-                    "${s.licenseLine} · © ${Repo.OWNER}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-                    modifier = Modifier.padding(vertical = 16.dp)
+                // Zwei Fassungen statt values-night: Die App wählt ihr Design selbst.
+                Image(
+                    painterResource(
+                        if (MaterialTheme.colorScheme.background.luminance() < 0.5f) {
+                            R.drawable.ic_wozise_logo_dark
+                        } else {
+                            R.drawable.ic_wozise_logo
+                        }
+                    ),
+                    contentDescription = Repo.WEBSITE_LABEL,
+                    modifier = Modifier
+                        .padding(bottom = 24.dp)
+                        .clickable { openUrl(Repo.WEBSITE_URL) }
                 )
             }
         }

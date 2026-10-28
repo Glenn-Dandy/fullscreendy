@@ -3,6 +3,16 @@
 Alle nennenswerten Änderungen. Versionsschema: `MAJOR.MINOR.PATCH`,
 Vorabversionen als `-dev.N`.
 
+## 0.4.13 (in Arbeit)
+
+### Geändert
+- **Die Über-Seite folgt jetzt dem Aufbau von BoatSpeedy.** Neu ist der Abschnitt
+  *Rückmeldung*: „Fehler melden" und „Funktion vorschlagen" öffnen ein vorausgefülltes
+  GitHub-Issue, in dem App-Version, Android-Stand und Gerätemodell schon drinstehen.
+  Die Karten stehen in derselben Reihenfolge wie dort, Update kommt zuletzt.
+- Unten steht die Zeile „MIT-Lizenz · © Glenn-Dandy · wozise.de" und darunter das
+  **wozise-Logo**, beides führt auf wozise.de.
+
 ## 0.4.12 – 2026-10-19
 
 ### Geändert
