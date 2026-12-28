@@ -21,14 +21,16 @@ Signierte APKs: [Releases](https://github.com/Glenn-Dandy/fullscreendy/releases)
 1. App starten. Ohne eingetragene URL öffnen sich die Einstellungen.
 2. *Dashboards*: URL eintragen, z. B. `http://192.168.1.10:8083/fhem/floorplan/Wohnung`.
    Name und Login (HTTP Basic Auth) sind optional. Selbst-signierte Zertifikate nur im
-   eigenen LAN erlauben. Das Standard-Dashboard (Stern) erscheint beim Start und nach jedem
+   eigenen LAN erlauben. Login und Zertifikatsausnahme gelten nur für den Host dieser URL.
+   Das Standard-Dashboard (Stern) erscheint beim Start und nach jedem
    Aufwecken.
 3. *Verbindung*: MQTT-Host und Port, bei Bedarf Benutzer, Passwort und TLS. Das Basis-Topic
    ist standardmäßig `fhem/tablet`, die Geräte-ID `tablet1`.
 4. Zurück zum Dashboard. Gespeichert wird etwa 1 s nach der letzten Änderung automatisch.
 
 **Menü:** vom linken Rand einwischen. Es enthält MQTT-Status, Dashboards, Neu laden, Cache
-leeren, Bildschirm aus, Einstellungen, Über und App beenden.
+leeren, Bildschirm aus, Einstellungen, Über und App beenden. „Zurück" geht im Dashboard eine
+Seite zurück und öffnet auf der Startseite ebenfalls das Menü.
 
 **Einstellungen ohne Wischen öffnen:** `SettingsActivity` aus einem Activity-Launcher
 starten oder `adb shell am start -n de.kewl.fullscreendy/.SettingsActivity` ausführen.
@@ -68,7 +70,7 @@ Basis: `<Basis-Topic>/<Geräte-ID>`, z. B. `fhem/tablet/tablet1`.
 | `…/batteryTemp` | z. B. `24.5` |
 | `…/motion` | `on` / `off` |
 | `…/presence` | `present` / `absent` |
-| `…/screen` | `on` / `off` |
+| `…/screen` | `on` / `off` (auch abgedunkelt) |
 | `…/brightness` | `0`–`100` oder `auto` |
 | `…/volume` | `0`–`100` (Medienlautstärke) |
 | `…/url` | aktuell geladene URL |
@@ -179,7 +181,8 @@ fullscreendy.stopSpeech();
 fullscreendy.getVersion();                            // z. B. "0.4.6"
 ```
 
-Text-to-Speech muss unter *Einstellungen → Verhalten* aktiv sein.
+Text-to-Speech muss unter *Einstellungen → Verhalten* aktiv sein und spricht in der
+Systemsprache.
 
 **Mikrofon im Dashboard:** unter *Einstellungen → Verhalten → Mikrofon* die Option
 *Sprachsteuerung im Dashboard* wählen. Das Dashboard muss über HTTPS laufen. Wecken bei Ton

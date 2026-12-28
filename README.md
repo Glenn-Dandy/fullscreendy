@@ -21,13 +21,15 @@ Signed APKs: [Releases](https://github.com/Glenn-Dandy/fullscreendy/releases)
 1. Start the app. Without a configured URL it opens the settings.
 2. *Dashboards*: enter a URL, e.g. `http://192.168.1.10:8083/fhem/floorplan/Home`.
    Name and login (HTTP Basic Auth) are optional. Only allow self-signed certificates on
-   your own LAN. The default dashboard (star) is shown at start and after every wake-up.
+   your own LAN. Login and certificate exception only apply to the host of this URL.
+   The default dashboard (star) is shown at start and after every wake-up.
 3. *Connection*: MQTT host and port, optionally user, password and TLS. Default base topic
    is `fhem/tablet`, default device ID `tablet1`.
 4. Go back to the dashboard. Settings save themselves about 1 s after the last change.
 
 **Menu:** swipe in from the left edge. It holds MQTT status, dashboards, reload, clear
-cache, screen off, settings, about and exit.
+cache, screen off, settings, about and exit. Back goes back one page in the dashboard and
+also opens the menu on the start page.
 
 **Opening settings without the swipe:** start `SettingsActivity` from an activity launcher
 or run `adb shell am start -n de.kewl.fullscreendy/.SettingsActivity`.
@@ -67,7 +69,7 @@ Base: `<base-topic>/<device-id>`, e.g. `fhem/tablet/tablet1`.
 | `…/batteryTemp` | e.g. `24.5` |
 | `…/motion` | `on` / `off` |
 | `…/presence` | `present` / `absent` |
-| `…/screen` | `on` / `off` |
+| `…/screen` | `on` / `off` (also when dimmed) |
 | `…/brightness` | `0`–`100` or `auto` |
 | `…/volume` | `0`–`100` (media volume) |
 | `…/url` | currently loaded URL |
@@ -176,7 +178,7 @@ fullscreendy.stopSpeech();
 fullscreendy.getVersion();                              // e.g. "0.4.6"
 ```
 
-Text-to-speech must be enabled under *Settings → Behavior*.
+Text-to-speech must be enabled under *Settings → Behavior* and uses the system language.
 
 **Microphone in the dashboard:** select *Voice control in dashboard* under *Settings →
 Behavior → Microphone*. The dashboard must be served over HTTPS. Wake on sound cannot be

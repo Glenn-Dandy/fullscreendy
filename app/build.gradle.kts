@@ -113,4 +113,5 @@ dependencies {
     implementation(libs.androidx.documentfile)
     implementation(libs.androidx.swiperefreshlayout)
     debugImplementation(libs.androidx.ui.tooling)
+    testImplementation(libs.junit)
 }

@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
-import android.util.Log
 import kotlin.math.abs
 
 /**
@@ -25,28 +24,30 @@ class SoundDetector(
     @Volatile private var lastTrigger = 0L
 
     @SuppressLint("MissingPermission") // Aufrufer prüft RECORD_AUDIO
-    fun start() {
-        if (running) return
+    fun start(): Boolean {
+        if (running) return true
         val minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE, CHANNEL, ENCODING)
-        if (minBuf <= 0) return
+        if (minBuf <= 0) return false
         val bufSize = maxOf(minBuf, BUFFER)
         val rec = runCatching {
             AudioRecord(MediaRecorder.AudioSource.MIC, SAMPLE_RATE, CHANNEL, ENCODING, bufSize)
-        }.getOrNull() ?: return
+        }.getOrNull() ?: return false
         if (rec.state != AudioRecord.STATE_INITIALIZED) {
-            rec.release(); return
+            rec.release(); return false
         }
         recorder = rec
         running = true
         runCatching { rec.startRecording() }
         thread = Thread { loop(rec, bufSize) }.apply { isDaemon = true; start() }
+        return true
     }
 
     private fun loop(rec: AudioRecord, bufSize: Int) {
         val buf = ShortArray(bufSize)
         while (running) {
             val n = runCatching { rec.read(buf, 0, buf.size) }.getOrDefault(0)
-            if (n <= 0) continue
+            if (n < 0) break // Aufnahme beendet oder Mikrofon weg
+            if (n == 0) continue
             var peak = 0
             var i = 0
             while (i < n) {
@@ -73,7 +74,6 @@ class SoundDetector(
     }
 
     companion object {
-        private const val TAG = "SoundDetector"
         private const val SAMPLE_RATE = 16000
         private const val CHANNEL = AudioFormat.CHANNEL_IN_MONO
         private const val ENCODING = AudioFormat.ENCODING_PCM_16BIT

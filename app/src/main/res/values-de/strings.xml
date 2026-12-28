@@ -4,6 +4,8 @@
     <string name="notif_channel_name">Kiosk-Dienst</string>
     <string name="notif_channel_desc">Hält die Verbindung zu FHEM aufrecht.</string>
     <string name="notif_title">FullScreendy aktiv</string>
-    <string name="notif_text">Verbunden mit dem Dashboard und MQTT.</string>
+    <string name="notif_text">Der Kiosk-Dienst läuft.</string>
+    <string name="notif_text_connected">MQTT verbunden</string>
+    <string name="notif_text_disconnected">MQTT getrennt</string>
     <string name="admin_desc">Erlaubt FullScreendy, den Bildschirm per MQTT zu sperren.</string>
 </resources>

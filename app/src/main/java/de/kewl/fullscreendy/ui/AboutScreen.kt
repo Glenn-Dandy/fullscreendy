@@ -3,6 +3,7 @@ package de.kewl.fullscreendy.ui
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -62,7 +63,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Zustand der Update-Prüfung inkl. Download-Rückmeldung. */
+/** Zustand der Update-Prüfung. */
 private sealed interface UpdateUi {
     /** Noch nicht geprüft: Die automatische Prüfung ist aus, es wartet auf den Knopf. */
     data object Idle : UpdateUi
@@ -78,6 +79,7 @@ fun AboutScreen(settings: Settings, onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val ip = remember { DeviceInfo.ipv4() }
+    BackHandler(onBack = onBack)
 
     var state by remember {
         mutableStateOf<UpdateUi>(
@@ -113,10 +115,15 @@ fun AboutScreen(settings: Settings, onBack: () -> Unit) {
     suspend fun check() {
         state = UpdateUi.Checking
         // Dev-Builds prüfen auch Pre-Releases mit.
-        val info = withContext(Dispatchers.IO) {
-            UpdateChecker.check(DeviceInfo.appVersion, includePrereleases = BuildConfig.DEV)
+        val result = withContext(Dispatchers.IO) {
+            runCatching {
+                UpdateChecker.check(DeviceInfo.appVersion, includePrereleases = BuildConfig.DEV)
+            }
         }
-        state = if (info != null) UpdateUi.Available(info) else UpdateUi.UpToDate
+        state = result.fold(
+            onSuccess = { if (it != null) UpdateUi.Available(it) else UpdateUi.UpToDate },
+            onFailure = { UpdateUi.Failed }
+        )
     }
 
     // Nur prüfen, wenn der Nutzer es eingeschaltet hat: Der Aufruf geht an

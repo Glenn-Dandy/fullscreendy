@@ -22,7 +22,6 @@ class Strings(private val lang: AppLang) {
     val version get() = t("Version", "Version")
     val statusConnected get() = t("MQTT connected", "MQTT verbunden")
     val statusDisconnected get() = t("MQTT disconnected", "MQTT getrennt")
-    val navDashboard get() = t("Dashboard", "Dashboard")
     val navDashboards get() = t("Dashboards", "Dashboards")
     val navActions get() = t("Actions", "Aktionen")
     val navApp get() = t("App", "App")
@@ -35,7 +34,6 @@ class Strings(private val lang: AppLang) {
     val defaultBadge get() = t("Default", "Standard")
 
     // Allgemein
-    val save get() = t("Save", "Speichern")
     val back get() = t("Back", "Zurück")
     val cancel get() = t("Cancel", "Abbrechen")
     val ok get() = t("OK", "OK")
@@ -133,15 +131,16 @@ class Strings(private val lang: AppLang) {
 
     // Verhalten
     val motionDetection get() = t("Motion detection (camera)", "Bewegungserkennung (Kamera)")
+    val cameraNeedsPermission get() = t("Camera permission missing", "Kamera-Berechtigung fehlt")
+    val cameraRequestPermission get() = t("Grant camera permission", "Kamera-Berechtigung erteilen")
     val motionWakesScreen get() = t("Motion wakes the screen", "Bewegung weckt Bildschirm")
     val motionSensitivity get() = t("Motion sensitivity", "Bewegungs-Empfindlichkeit")
-    val soundWake get() = t("Wake on sound (microphone)", "Wecken bei Ton (Mikrofon)")
     val soundSensitivity get() = t("Sound sensitivity", "Ton-Empfindlichkeit")
     val motionTest get() = t("Motion test", "Bewegungs-Test")
     val soundTest get() = t("Sound test", "Ton-Test")
     val testHint get() = t(
-        "Save first, then wave at the camera / make a noise – the dot lights up and the device vibrates on detection.",
-        "Erst speichern, dann vor der Kamera winken / Geräusch machen – der Punkt leuchtet und das Gerät vibriert bei Erkennung."
+        "Wave at the camera / make a noise – the dot lights up and the device vibrates on detection.",
+        "Vor der Kamera winken / Geräusch machen – der Punkt leuchtet und das Gerät vibriert bei Erkennung."
     )
     val pullToRefresh get() = t("Pull down to reload", "Zum Aktualisieren nach unten ziehen")
     val pullToRefreshHint get() = t(
@@ -198,8 +197,8 @@ class Strings(private val lang: AppLang) {
     val startOnBoot get() = t("Start on boot", "Beim Booten starten")
     val pinProtection get() = t("PIN protection for settings", "PIN-Schutz für Einstellungen")
     val pinProtectionHint get() = t(
-        "Off: settings and the menu open without a PIN.",
-        "Aus: Einstellungen und Menü öffnen sich ohne PIN."
+        "On: the PIN is required before the settings open. The menu always opens without a PIN.",
+        "An: Vor den Einstellungen wird die PIN abgefragt. Das Menü öffnet sich immer ohne PIN."
     )
     val adminPin get() = t("Admin PIN (access to settings)", "Admin-PIN (Zugang zu Einstellungen)")
     val permissionsTitle get() = t("Permissions", "Berechtigungen")
@@ -225,7 +224,6 @@ class Strings(private val lang: AppLang) {
     val aboutFeedback get() = t("Feedback", "Rückmeldung")
     val reportBug get() = t("Report a bug", "Fehler melden")
     val requestFeature get() = t("Suggest a feature", "Funktion vorschlagen")
-    val githubRepo get() = t("Project on GitHub ↗", "Projekt auf GitHub ↗")
     val starGithub get() = t("Star on GitHub", "Stern auf GitHub geben")
     val viewSource get() = t("View source code", "Quellcode ansehen")
     val supportProject get() = t("Support the project", "Projekt unterstützen")

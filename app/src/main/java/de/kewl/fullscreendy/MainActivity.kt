@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
@@ -57,6 +59,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -88,6 +91,7 @@ import de.kewl.fullscreendy.ui.PinDialog
 import de.kewl.fullscreendy.ui.SectionLabel
 import de.kewl.fullscreendy.ui.SettingsScreen
 import de.kewl.fullscreendy.ui.StatusDot
+import de.kewl.fullscreendy.ui.hostOf
 import de.kewl.fullscreendy.ui.rememberWebController
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -228,10 +232,13 @@ class MainActivity : ComponentActivity() {
         val activeIndex = dashboardIndex.coerceIn(0, settings.dashboards.lastIndex.coerceAtLeast(0))
         val dashboard = settings.dashboardAt(activeIndex)
 
-        /** Dashboard wechseln und eine eventuelle Ad-hoc-URL verwerfen. */
+        val currentSettings by rememberUpdatedState(settings)
+
+        /** Startseite des Dashboards zeigen und eine eventuelle Ad-hoc-URL verwerfen. */
         fun showDashboard(index: Int) {
             overrideUrl = null
             dashboardIndex = index
+            webController.returnTo(currentSettings.dashboardAt(index).url)
         }
 
         LaunchedEffect(settings.isConfigured) {
@@ -251,6 +258,9 @@ class MainActivity : ComponentActivity() {
         }
         // Der Dienst meldet das aktive Dashboard per MQTT.
         LaunchedEffect(activeIndex) { KioskStatus.setActiveDashboard(activeIndex) }
+        val shownUrl = overrideUrl ?: dashboard.url
+        LaunchedEffect(shownUrl) { KioskStatus.setCurrentUrl(shownUrl) }
+        LaunchedEffect(overlayVisible) { KioskStatus.setDimmed(overlayVisible) }
         // Bildschirm anlassen, wenn Wecken-auf-Bewegung/Ton oder Auto-Abdunkeln aktiv ist –
         // nur so laufen Kamera/Mikrofon zuverlässig weiter (kein OS-Screen-Off, kein
         // Wallpaper-Blitzen). "Aus" wird über das schwarze Overlay realisiert.
@@ -336,6 +346,15 @@ class MainActivity : ComponentActivity() {
 
         fun closeDrawer() = scope.launch { drawerState.close() }
 
+        // Zurück verlässt den Kiosk nicht: erst im Dashboard zurück, dann öffnet es das Menü.
+        BackHandler(enabled = page == AppPage.Dashboard) {
+            when {
+                overlayVisible -> overlayVisible = false
+                drawerState.isOpen -> closeDrawer()
+                !webController.goBack() -> scope.launch { drawerState.open() }
+            }
+        }
+
         ModalNavigationDrawer(
             drawerState = drawerState,
             gesturesEnabled = drawerState.isOpen,
@@ -380,14 +399,15 @@ class MainActivity : ComponentActivity() {
                     // Dashboard-WebView ist immer vorhanden; Unterseiten legen sich darüber.
                     // Login/Zertifikat kommen über den Controller, damit ein Dashboard-Wechsel
                     // die WebView nicht neu aufbaut.
-                    key(settings.ignoreSystemFontScale, settings.zoomEnabled) {
+                    key(settings.ignoreSystemFontScale, settings.zoomEnabled, webController.generation) {
                         KioskWebView(
-                            url = overrideUrl ?: dashboard.url,
+                            url = shownUrl,
                             controller = webController,
                             ignoreSystemFontScale = settings.ignoreSystemFontScale,
                             zoomEnabled = settings.zoomEnabled,
                             pullToRefresh = settings.pullToRefresh,
                             auth = DashboardAuth(
+                                host = hostOf(dashboard.url),
                                 user = dashboard.user,
                                 pass = dashboard.pass,
                                 allowInvalidCerts = dashboard.allowInvalidCerts
@@ -417,6 +437,8 @@ class MainActivity : ComponentActivity() {
                                 .align(Alignment.TopStart)
                                 .fillMaxHeight()
                                 .width(28.dp)
+                                // Sonst fängt Androids Zurück-Geste den Wisch ab.
+                                .systemGestureExclusion()
                                 .pointerInput(Unit) {
                                     detectHorizontalDragGestures(
                                         onDragStart = { acc = 0f },

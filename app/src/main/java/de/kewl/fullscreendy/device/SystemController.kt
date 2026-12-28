@@ -7,13 +7,13 @@ import android.content.Intent
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
-import android.os.Environment
 import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.provider.Settings
 import de.kewl.fullscreendy.AdminReceiver
+import de.kewl.fullscreendy.R
 
 /**
  * Systemnahe Aktionen: Bildschirm sperren (Geräteadmin) und echte Hardware-
@@ -113,8 +113,7 @@ object SystemController {
 
 
     /** Darf die App über anderen Apps zeichnen? (nötig, um die UI nach Kill neu zu holen) */
-    fun canDrawOverlays(ctx: Context): Boolean =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) Settings.canDrawOverlays(ctx) else true
+    fun canDrawOverlays(ctx: Context): Boolean = Settings.canDrawOverlays(ctx)
 
     fun overlaySettingsIntent(ctx: Context): Intent =
         Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}"))
@@ -124,6 +123,6 @@ object SystemController {
             .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, admin(ctx))
             .putExtra(
                 DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                "Für 'Bildschirm sperren' per MQTT."
+                ctx.getString(R.string.admin_desc)
             )
 }

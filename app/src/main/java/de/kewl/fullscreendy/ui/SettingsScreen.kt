@@ -8,6 +8,7 @@ import android.content.Intent
 import android.net.Uri
 import android.content.pm.PackageManager
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -95,6 +96,11 @@ fun SettingsScreen(
         onPersist(draft)
     }
 
+    fun goBack() {
+        if (section == Section.Home) { onPersist(draft); onExit() } else section = Section.Home
+    }
+    BackHandler { goBack() }
+
     val title = when (section) {
         Section.Home -> s.settings
         Section.Dashboards -> s.secDashboards
@@ -109,9 +115,7 @@ fun SettingsScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             TitleBar(
                 title = title,
-                onBack = {
-                    if (section == Section.Home) { onPersist(draft); onExit() } else section = Section.Home
-                }
+                onBack = { goBack() }
             )
 
             Column(
@@ -430,8 +434,31 @@ private fun DisplaySection(draft: Settings, s: Strings, onChange: (Settings) -> 
 
 @Composable
 private fun BehaviorSection(draft: Settings, s: Strings, onChange: (Settings) -> Unit) {
+    val context = LocalContext.current
+    var cameraGranted by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(
+                context, Manifest.permission.CAMERA
+            ) == PackageManager.PERMISSION_GRANTED
+        )
+    }
+    val cameraLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted -> cameraGranted = granted }
+
     SectionCard {
         SwitchRow(s.motionDetection, draft.motionEnabled) { onChange(draft.copy(motionEnabled = it)) }
+        if (draft.motionEnabled && !cameraGranted) {
+            Text(
+                s.cameraNeedsPermission,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
+            )
+            OutlinedButton(
+                onClick = { cameraLauncher.launch(Manifest.permission.CAMERA) },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(s.cameraRequestPermission) }
+        }
         if (draft.motionEnabled) {
             SwitchRow(s.motionWakesScreen, draft.motionWakesScreen) {
                 onChange(draft.copy(motionWakesScreen = it))
@@ -457,7 +484,6 @@ private fun BehaviorSection(draft: Settings, s: Strings, onChange: (Settings) ->
     if (draft.motionEnabled || draft.soundWakeEnabled) {
         SectionCard {
             Text(s.testHint, style = MaterialTheme.typography.bodySmall)
-            val context = LocalContext.current
 
             if (draft.motionEnabled) {
                 val motionActive by KioskStatus.motionActive.collectAsState()

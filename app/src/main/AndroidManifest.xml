@@ -27,7 +27,7 @@
 
     <application
         android:name=".FullScreendyApp"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:largeHeap="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -36,6 +36,7 @@
         android:theme="@style/Theme.FhemKiosk"
         android:usesCleartextTraffic="true">
 
+        <!-- allowBackup aus: Die Einstellungen enthalten MQTT- und Dashboard-Passwörter. -->
         <!-- Kein Google-Verkehr aus dem WebView: Safe Browsing fragt sonst bei jedem
              Seitenaufruf bei Google nach, und die WebView-Statistik wird abgeschaltet. -->
         <meta-data

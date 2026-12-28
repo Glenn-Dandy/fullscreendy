@@ -1,8 +1,13 @@
 package de.kewl.fullscreendy.service
 
 import android.Manifest
+import android.app.Notification
+import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.Build
@@ -55,7 +60,7 @@ class KioskService : LifecycleService() {
 
     private var settings: Settings = Settings()
     private var lastBattery: BatteryState? = null
-    private var screenOn: Boolean = true
+    @Volatile private var screenOn: Boolean = true
     private var currentUrl: String = ""
     private var activeDashboard: Int = 0
     private var brightnessPercent: Int = -1 // -1 = auto
@@ -63,6 +68,16 @@ class KioskService : LifecycleService() {
     // Verhindert unnötige Neustarts von MQTT/Detektoren bei irrelevanten Änderungen.
     private var mqttKey: String? = null
     private var detectorKey: String? = null
+
+    /** Meldet auch das echte Aus- und Einschalten (Power-Taste, Geräteadmin). */
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            when (intent.action) {
+                Intent.ACTION_SCREEN_OFF -> reportScreen(false)
+                Intent.ACTION_SCREEN_ON -> if (!KioskStatus.dimmed.value) reportScreen(true)
+            }
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -73,6 +88,10 @@ class KioskService : LifecycleService() {
         tts = TtsManager(applicationContext)
         media = MediaManager(applicationContext)
         updateForeground(camera = false, microphone = false)
+        registerReceiver(screenReceiver, IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+        })
 
         lifecycleScope.launch {
             repo.settings.distinctUntilChanged().collect { s ->
@@ -93,9 +112,27 @@ class KioskService : LifecycleService() {
         lifecycleScope.launch {
             KioskStatus.activeDashboard.collect { index ->
                 activeDashboard = index
-                currentUrl = settings.dashboardAt(index).url
                 publishDashboard()
-                publishUrl()
+            }
+        }
+        lifecycleScope.launch {
+            KioskStatus.currentUrl.collect { url ->
+                if (url.isNotBlank() && url != currentUrl) {
+                    currentUrl = url
+                    publishUrl()
+                }
+            }
+        }
+        lifecycleScope.launch {
+            KioskStatus.dimmed.collect { dimmed ->
+                val interactive = getSystemService(PowerManager::class.java)?.isInteractive != false
+                reportScreen(!dimmed && interactive)
+            }
+        }
+        lifecycleScope.launch {
+            KioskStatus.mqttConnected.collect {
+                getSystemService(NotificationManager::class.java)
+                    ?.notify(FullScreendyApp.NOTIF_ID, buildNotification())
             }
         }
         // Heartbeat: alle 30 min eine Log-Zeile inkl. Speicherlage → Todeszeitpunkt UND
@@ -109,12 +146,6 @@ class KioskService : LifecycleService() {
                     DiagLog.memorySnapshot(applicationContext))
             }
         }
-    }
-
-    /** Android 15: Timeout für zeitbegrenzte FGS-Typen (z. B. dataSync) – loggen! */
-    override fun onTimeout(startId: Int) {
-        DiagLog.log(TAG, "FGS onTimeout(startId=$startId) – System beendet den Diensttyp!")
-        super.onTimeout(startId)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -154,11 +185,8 @@ class KioskService : LifecycleService() {
 
     private fun applySettings(s: Settings) {
         media.soundsTreeUri = s.soundsTreeUri
-        val url = s.dashboardAt(activeDashboard).url
-        if (currentUrl != url) {
-            currentUrl = url
-            publishUrl()
-        }
+        // Solange die UI nicht läuft (z. B. nach dem Booten), gilt das Standard-Dashboard.
+        if (KioskStatus.currentUrl.value.isBlank()) currentUrl = s.dashboardAt(activeDashboard).url
 
         // Batteriemonitor (immer aktiv)
         if (battery == null) {
@@ -213,7 +241,8 @@ class KioskService : LifecycleService() {
 
         if (wantSound && sound == null) {
             runCatching {
-                sound = SoundDetector(s.soundSensitivity) { onSoundWake() }.also { it.start() }
+                // Nur bei Erfolg merken, damit der nächste App-Fokus es erneut versucht.
+                sound = SoundDetector(s.soundSensitivity) { onSoundWake() }.takeIf { it.start() }
             }.onFailure { Log.w(TAG, "Tonerkennung nicht gestartet", it) }
         } else if (!wantSound && sound != null) {
             sound?.stop(); sound = null
@@ -313,19 +342,15 @@ class KioskService : LifecycleService() {
     private fun onMotionPulse() {
         if (!settings.motionWakesScreen) return
         wakeScreen()
-        if (!screenOn) {
-            screenOn = true
-            publishScreen(true)
-        }
+        reportScreen(true)
         KioskBus.send(KioskCommand.Screen(on = true)) // hebt Overlay auf + Timer-Reset
     }
 
     private fun onSoundWake() {
         KioskStatus.pulseSound()
         wakeScreen()
-        screenOn = true
+        reportScreen(true)
         KioskBus.send(KioskCommand.Screen(on = true))
-        publishScreen(true)
     }
 
     @Suppress("DEPRECATION")
@@ -353,6 +378,13 @@ class KioskService : LifecycleService() {
         }
         // Die UI schaltet um und meldet es über KioskStatus zurück (→ Readings).
         KioskBus.send(KioskCommand.SelectDashboard(index))
+    }
+
+    /** Meldet den Bildschirmzustand nur bei einer Änderung. */
+    private fun reportScreen(on: Boolean) {
+        if (screenOn == on) return
+        screenOn = on
+        publishScreen(on)
     }
 
     private fun publishScreen(on: Boolean) {
@@ -423,20 +455,28 @@ class KioskService : LifecycleService() {
 
     // ---- Foreground / Notification ---------------------------------------------
 
-    private fun updateForeground(camera: Boolean, microphone: Boolean) {
+    private fun buildNotification(): Notification {
         val openIntent = PendingIntent.getActivity(
             this, 0,
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE
         )
-        val notif = NotificationCompat.Builder(this, FullScreendyApp.NOTIF_CHANNEL_ID)
+        val text = when {
+            settings.mqttHost.isBlank() -> R.string.notif_text
+            KioskStatus.mqttConnected.value -> R.string.notif_text_connected
+            else -> R.string.notif_text_disconnected
+        }
+        return NotificationCompat.Builder(this, FullScreendyApp.NOTIF_CHANNEL_ID)
             .setContentTitle(getString(R.string.notif_title))
-            .setContentText(getString(R.string.notif_text))
+            .setContentText(getString(text))
             .setSmallIcon(android.R.drawable.stat_notify_sync)
             .setContentIntent(openIntent)
             .setOngoing(true)
+            .setOnlyAlertOnce(true)
             .build()
+    }
 
+    private fun updateForeground(camera: Boolean, microphone: Boolean) {
         // specialUse (API 34+) statt dataSync: dataSync wird auf Android 15 nach ~6 h
         // pro Tag hart beendet (onTimeout) – das riss im Dauerbetrieb die App ab.
         var type = if (Build.VERSION.SDK_INT >= 34)
@@ -445,14 +485,13 @@ class KioskService : LifecycleService() {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
         if (camera) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA
         if (microphone) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-        runCatching { ServiceCompat.startForeground(this, FullScreendyApp.NOTIF_ID, notif, type) }
+        runCatching { ServiceCompat.startForeground(this, FullScreendyApp.NOTIF_ID, buildNotification(), type) }
             .onFailure { Log.w(TAG, "startForeground(type=$type) fehlgeschlagen", it) }
     }
 
     override fun onDestroy() {
         DiagLog.log(TAG, "Service onDestroy")
-        val dt = settings.deviceTopic
-        mqtt?.publish("$dt/status", "offline", retained = true, qos = 1)
+        unregisterReceiver(screenReceiver)
         mqtt?.disconnect()
         battery?.stop()
         motion?.stop()

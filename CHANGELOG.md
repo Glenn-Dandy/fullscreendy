@@ -8,8 +8,30 @@ Vorabversionen als `-dev.N`.
 ### Neu
 - Einstellungen lassen sich über `SettingsActivity` direkt öffnen, z. B. aus einem
   Activity-Launcher oder per `adb`. Eine gesetzte PIN wird abgefragt. (#2, danke @smihael)
+- Der Wisch vom linken Rand öffnet das Menü auch bei Gestensteuerung. „Zurück" geht im
+  Dashboard eine Seite zurück und öffnet auf der Startseite das Menü, statt die App zu
+  verlassen.
+- Fehlt der Bewegungserkennung die Kamera-Berechtigung, steht das jetzt in den Einstellungen.
+- Dev-Versionen finden neuere Dev-Versionen.
+
+### Behoben
+- MQTT verbindet sich auch dann, wenn der Broker beim Start noch nicht erreichbar ist.
+- Ist der Dashboard-Server nicht erreichbar, versucht es die App alle 15 s erneut.
+- Beendet Android den WebView-Prozess, wird die Anzeige neu aufgebaut, statt dass die App abstürzt.
+- Ungültige MQTT-Eingaben, z. B. ein Leerzeichen im Host, bringen den Dienst nicht zum Absturz.
+- `screen` meldet auch automatisches Abdunkeln, Aufwecken per Berührung und die Power-Taste,
+  `url` nach dem Aufwecken wieder das Standard-Dashboard.
+- Nach dem Aufwecken erscheint die Startseite, auch wenn im Dashboard ein Link geöffnet war.
+- Eine fehlgeschlagene Update-Prüfung meldet nicht mehr „neueste Version".
+- Die Benachrichtigung zeigt den echten MQTT-Status.
+
+### Sicherheit
+- Login, Zertifikatsausnahme und Mikrofon gelten nur noch für den Host des Dashboards, nicht
+  für andere Seiten oder eingebettete Inhalte fremder Hosts.
+- Einstellungen samt Passwörtern landen nicht mehr im Android-Backup.
 
 ### Geändert
+- Text-to-Speech spricht in der Systemsprache statt immer Deutsch.
 - Über-Seite neu geordnet. „Fehler melden" und „Funktion vorschlagen" öffnen ein GitHub-Issue
   mit App-Version, Android-Version und Gerätemodell.
 - Lizenzzeile und wozise-Logo am Seitenende, beide verlinken auf wozise.de.
