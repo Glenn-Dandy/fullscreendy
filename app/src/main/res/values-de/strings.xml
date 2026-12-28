@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="settings_activity_label">FullScreendy-Einstellungen</string>
     <string name="notif_channel_name">Kiosk-Dienst</string>
     <string name="notif_channel_desc">Hält die Verbindung zu FHEM aufrecht.</string>
     <string name="notif_title">FullScreendy aktiv</string>

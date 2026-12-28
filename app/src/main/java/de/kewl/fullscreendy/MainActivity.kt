@@ -98,6 +98,9 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var repo: SettingsRepository
 
+    /** Von außen angeforderte Einstellungen (Alias SettingsActivity), bis die UI sie abholt. */
+    private var settingsRequested by mutableStateOf(false)
+
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { /* Ergebnis egal – Features degradieren sanft ohne Berechtigung. */ }
@@ -105,12 +108,25 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         repo = SettingsRepository(applicationContext)
+        // Nur beim echten Start: Nach Neuaufbau oder aus der Übersicht hängt noch der alte Intent an.
+        val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !fromHistory) handleSettingsIntent(intent)
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
         requestPermissions()
         startKioskService()
 
         setContent { KioskRoot(repo) }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleSettingsIntent(intent)
+    }
+
+    private fun handleSettingsIntent(intent: Intent) {
+        if (intent.component?.className == SETTINGS_ALIAS) settingsRequested = true
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -221,6 +237,18 @@ class MainActivity : ComponentActivity() {
         LaunchedEffect(settings.isConfigured) {
             if (!settings.isConfigured) page = AppPage.Settings
         }
+        fun openSettings() {
+            if (settings.pinEnabled) showPin = true else page = AppPage.Settings
+        }
+        // Direktaufruf über den Alias SettingsActivity – gleicher Weg (und PIN) wie im Menü.
+        LaunchedEffect(settingsRequested) {
+            if (settingsRequested) {
+                settingsRequested = false
+                overlayVisible = false
+                if (page != AppPage.Settings) openSettings()
+                scope.launch { drawerState.close() }
+            }
+        }
         // Der Dienst meldet das aktive Dashboard per MQTT.
         LaunchedEffect(activeIndex) { KioskStatus.setActiveDashboard(activeIndex) }
         // Bildschirm anlassen, wenn Wecken-auf-Bewegung/Ton oder Auto-Abdunkeln aktiv ist –
@@ -321,7 +349,7 @@ class MainActivity : ComponentActivity() {
                     onScreenOff = { closeDrawer(); overlayVisible = true },
                     onSettings = {
                         closeDrawer()
-                        if (settings.pinEnabled) showPin = true else page = AppPage.Settings
+                        openSettings()
                     },
                     onAbout = { closeDrawer(); page = AppPage.About },
                     onExit = {
@@ -425,6 +453,11 @@ class MainActivity : ComponentActivity() {
                 onDismiss = { showPin = false }
             )
         }
+    }
+
+    private companion object {
+        /** Name des activity-alias im Manifest. */
+        const val SETTINGS_ALIAS = "de.kewl.fullscreendy.SettingsActivity"
     }
 }
 

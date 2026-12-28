@@ -76,6 +76,10 @@ Allow the camera and notification permissions on first launch.
 the **dashboard list** (tap to switch), *Reload*, *Clear cache*, *Screen off*,
 *Settings* (PIN if enabled), *About* (version, update, GitHub), *Exit app*.
 
+If the system's back gesture swallows the swipe, open the settings directly: launch the
+`SettingsActivity` from an activity launcher, or run
+`adb shell am start -n de.kewl.fullscreendy/.SettingsActivity` (PIN if enabled).
+
 ### Autostart (optional)
 The app is deliberately **not a launcher/home replacement** – the tablet stays
 usable normally. For autostart after boot: enable *Settings → System → “Start on

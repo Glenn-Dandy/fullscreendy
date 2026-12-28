@@ -80,6 +80,10 @@ wischen** → Menü mit MQTT-Status, der **Dashboard-Liste** (zum Umschalten ant
 *Neu laden*, *Cache leeren*, *Bildschirm aus*, *Einstellungen* (PIN, falls aktiv),
 *Über* (Version, Update, GitHub), *App beenden*.
 
+Fängt die Zurück-Geste des Systems das Wischen ab, lassen sich die Einstellungen direkt
+öffnen: `SettingsActivity` aus einem Activity-Launcher starten oder
+`adb shell am start -n de.kewl.fullscreendy/.SettingsActivity` (PIN, falls aktiv).
+
 ### Autostart (optional)
 Die App ist bewusst **kein Launcher/Home-Ersatz** – das Tablet bleibt normal
 bedienbar. Für Autostart nach dem Booten: *Einstellungen → System → „Beim Booten

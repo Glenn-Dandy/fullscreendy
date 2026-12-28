@@ -5,6 +5,12 @@ Vorabversionen als `-dev.N`.
 
 ## 0.4.13 (in Arbeit)
 
+### Neu
+- **Einstellungen direkt aufrufbar.** Die Activity `SettingsActivity` lässt sich aus
+  Activity-Launchern oder per `adb` starten und ist über die System-App-Info erreichbar.
+  Hilft auf Tablets, bei denen die Zurück-Geste den Wisch vom linken Rand abfängt. Eine
+  gesetzte PIN wird auch hier abgefragt. (Issue #2, danke @smihael)
+
 ### Geändert
 - **Die Über-Seite folgt jetzt dem Aufbau von BoatSpeedy.** Neu ist der Abschnitt
   *Rückmeldung*: „Fehler melden" und „Funktion vorschlagen" öffnen ein vorausgefülltes
