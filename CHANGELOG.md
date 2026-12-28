@@ -6,18 +6,14 @@ Vorabversionen als `-dev.N`.
 ## 0.4.13 (in Arbeit)
 
 ### Neu
-- **Einstellungen direkt aufrufbar.** Die Activity `SettingsActivity` lässt sich aus
-  Activity-Launchern oder per `adb` starten und ist über die System-App-Info erreichbar.
-  Hilft auf Tablets, bei denen die Zurück-Geste den Wisch vom linken Rand abfängt. Eine
-  gesetzte PIN wird auch hier abgefragt. (Issue #2, danke @smihael)
+- Einstellungen lassen sich über `SettingsActivity` direkt öffnen, z. B. aus einem
+  Activity-Launcher oder per `adb`. Eine gesetzte PIN wird abgefragt. (#2, danke @smihael)
 
 ### Geändert
-- **Die Über-Seite folgt jetzt dem Aufbau von BoatSpeedy.** Neu ist der Abschnitt
-  *Rückmeldung*: „Fehler melden" und „Funktion vorschlagen" öffnen ein vorausgefülltes
-  GitHub-Issue, in dem App-Version, Android-Stand und Gerätemodell schon drinstehen.
-  Die Karten stehen in derselben Reihenfolge wie dort, Update kommt zuletzt.
-- Unten steht die Zeile „MIT-Lizenz · © Glenn-Dandy · wozise.de" und darunter das
-  **wozise-Logo**, beides führt auf wozise.de.
+- Über-Seite neu geordnet. „Fehler melden" und „Funktion vorschlagen" öffnen ein GitHub-Issue
+  mit App-Version, Android-Version und Gerätemodell.
+- Lizenzzeile und wozise-Logo am Seitenende, beide verlinken auf wozise.de.
+- README und Store-Texte gekürzt und veraltete Angaben korrigiert.
 
 ## 0.4.12 – 2026-10-19
 
