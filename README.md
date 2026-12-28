@@ -214,7 +214,7 @@ off by default. Apart from that, the app only connects to your dashboard and bro
 
 ## Build
 
-Requires Android SDK 35 and JDK 17.
+Requires Android SDK 37.2 and JDK 17.
 
 ```bash
 ./gradlew assembleDebug                  # app/build/outputs/apk/debug/

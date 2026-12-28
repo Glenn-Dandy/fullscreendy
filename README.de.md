@@ -219,7 +219,7 @@ Dashboard und Broker.
 
 ## Bauen
 
-Benötigt Android SDK 35 und JDK 17.
+Benötigt Android SDK 37.2 und JDK 17.
 
 ```bash
 ./gradlew assembleDebug                  # app/build/outputs/apk/debug/

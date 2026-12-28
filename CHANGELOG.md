@@ -36,6 +36,9 @@ Vorabversionen als `-dev.N`.
   mit App-Version, Android-Version und Gerätemodell.
 - Lizenzzeile und wozise-Logo am Seitenende, beide verlinken auf wozise.de.
 - README und Store-Texte gekürzt und veraltete Angaben korrigiert.
+- Bibliotheken und Build-Werkzeuge aktualisiert, u. a. Compose, CameraX 1.7, DataStore 1.3,
+  Kotlin 2.5, Android Gradle Plugin 9.5 und Gradle 9.9. Zum Bauen ist SDK 37.2 nötig,
+  `targetSdk` bleibt 35.
 
 ## 0.4.12 – 2026-10-19
 
