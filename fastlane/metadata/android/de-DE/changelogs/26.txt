@@ -1,0 +1,7 @@
+• Wisch vom linken Rand öffnet das Menü auch bei Gestensteuerung, „Zurück“ verlässt die App nicht mehr.
+• Einstellungen direkt aufrufbar (SettingsActivity).
+• MQTT und Dashboard verbinden sich von selbst, wenn Server oder Broker erst später erreichbar sind.
+• Login, Zertifikatsausnahme und Mikrofon gelten nur noch für den Host des Dashboards.
+• Einstellungen landen nicht mehr im Android-Backup.
+• Sprachausgabe in der Systemsprache.
+• Bibliotheken aktualisiert.

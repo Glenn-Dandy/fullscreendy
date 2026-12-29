@@ -3,7 +3,7 @@
 Alle nennenswerten Änderungen. Versionsschema: `MAJOR.MINOR.PATCH`,
 Vorabversionen als `-dev.N`.
 
-## 0.4.13 (in Arbeit)
+## 0.4.13 – 2026-12-29
 
 ### Neu
 - Einstellungen lassen sich über `SettingsActivity` direkt öffnen, z. B. aus einem

@@ -1,0 +1,7 @@
+• Swiping from the left edge opens the menu with gesture navigation too, and Back no longer leaves the app.
+• Settings can be opened directly (SettingsActivity).
+• MQTT and dashboard connect on their own if server or broker come up later.
+• Login, certificate exception and microphone only apply to the dashboard's own host.
+• Settings are no longer part of the Android backup.
+• Text-to-speech uses the system language.
+• Libraries updated.
